@@ -1,0 +1,25 @@
+name: Gene Rider Sprint Governance & Safety Gate
+
+on:
+  pull_request:
+    branches: [ "main", "dev", "sprint/**" ]
+  push:
+    branches: [ "main" ]
+
+jobs:
+  governance-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Verify mandatory governance files exist
+        run: |
+          for f in README.md docs/SAFETY_CHECKIN.md docs/ELN_LOG.md docs/HUMAN_PRACTICES.md; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Missing mandatory sprint file: $f"
+              exit 1
+            fi
+          done
+      - name: Verify Contributor Attribution Matrix in README
+        run: |
+          grep -qi "Contributor Attribution Matrix" README.md || { echo "::error::Missing Contributor Attribution Matrix in README.md"; exit 1; }
